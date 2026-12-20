@@ -30,7 +30,7 @@ jobs:
           java-version: '21'
       - name: Install Android SDK components
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;$BUILD_TOOLS"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;$BUILD_TOOLS"
           echo "$ANDROID_HOME/build-tools/$BUILD_TOOLS" >> "$GITHUB_PATH"
       - name: Install Godot and Android template
         working-directory: ${{ runner.temp }}
