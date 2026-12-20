@@ -45,6 +45,7 @@ jobs:
           unzip -q godot.zip
           install -m 755 "Godot_v$GODOT-stable_linux.x86_64" godot
           echo "$PWD" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.local/share/godot/export_templates/$GODOT.stable"
           unzip -jq godot.tpz templates/android_debug.apk -d "$HOME/.local/share/godot/export_templates/$GODOT.stable"
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<SETTINGS
