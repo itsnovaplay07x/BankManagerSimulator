@@ -1,0 +1,35 @@
+name: Verify and publish signed 0.1.0
+on:
+  push:
+    branches: [signed-0.1.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify offline signature and package
+        run: |
+          echo "3fb009cb3e094414127f21ec3229521d8e17b07cb731a03e8f68100c8ba2cef9  BankManagerSimulator.apk" | sha256sum -c
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          bash .github/android/verify.sh BankManagerSimulator.apk --distribution
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Signed-0.1.0
+          path: BankManagerSimulator.apk
+      - name: Publish to existing source tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=phase-1-0.1.0
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" BankManagerSimulator.apk
+            gh release edit "$tag" --draft=false --latest
+          else
+            gh release create "$tag" BankManagerSimulator.apk --verify-tag --latest --title "Bank Manager Simulator 0.1.0 • Phase 1" --notes "Offline ARM64 Android debug build. Desktop regression and package checks passed. Physical device testing pending."
+          fi
+          curl -fLsS --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/BankManagerSimulator.apk" -o check.apk
+          cmp BankManagerSimulator.apk check.apk
